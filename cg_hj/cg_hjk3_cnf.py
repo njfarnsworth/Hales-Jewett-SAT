@@ -1,122 +1,122 @@
+import argparse
 from itertools import product
 from sympy import symbols
 import psutil, os
-import numpy as np
-import time 
 from pysat.solvers import Solver
-import random
-from pysat.solvers import Glucose3
-import pickle
-import psutil, os
-import resource
-import platform
-import argparse
-def print_memory_usage():
-    process = psutil.Process(os.getpid())
-    mem = process.memory_info().rss / (1024**3)  # GB
-    print(f"Current memory usage: {mem:.3f} GB", flush=True)
-def combinatorial_line(word, alphabet): # generates a combinatorial line given a combinatorial word and an alphabet
+from math import prod
+
+def combinatorial_line(word, alphabet):
     lines = []
     for a in alphabet:
-        new_word = list(a if val == x else val for val in word)  # tuple instead of list
+        new_word = [a if val == x else val for val in word]
         lines.append(new_word)
     return lines
-def bool_map(coord):
-    n = len(coord)
-    exp = 0
-    bool_val = 0
-    while exp < n:
-        bool_val += 3**(n-exp)*(coord[exp]-1)
-        exp += 1
-    bool_val += 1
-    return bool_val
-    
-def line_map(cl):
-    l1 = [bool_map(coord) for coord in cl]
-    l2 = [1 + l for l in l1] # shift everything one boolean right for c2 line
-    l3 = [2 + l for l in l1] # shift right again for c3 line
-    return l1, l2, l3
+
+def geometric_line(word, alphabet, k):
+    line = []
+    for a in alphabet:
+        new_word = [
+            a if val == 'x' else
+            (k + 1 - a if val == 'y' else val)
+            for val in word
+        ]
+        line.append(new_word)
+    return line
+
+def bool_map(coord, k):
+    val = 0
+    m = len(coord)
+    for i in range(m):
+        val = val * k + (coord[i] - 1)
+    return val + 1  # start counting from 1
+
+def line_map(cl, k):
+    return [bool_map(coord, k) for coord in cl]
+
 def generate_variable_words(con, alphabet):
     zero_positions = [i for i, val in enumerate(con) if val == 0]
     for fill in product(alphabet, repeat=len(zero_positions)):
         word = list(con)
         for pos, val in zip(zero_positions, fill):
             word[pos] = val
-        yield word  # return one word at a time
+        yield word
 
-def generate_configs(m):
+def generate_combinatorial_configs(m):
     for mask in product([0, 1], repeat=m):
-        if sum(mask) == 0:  # skip all-blank
+        if sum(mask) == 0:
             continue
         yield [x if bit == 1 else 0 for bit in mask]
 
 def generate_geometric_configs(m):
     """
-    Generate all geometric configurations of length m,
-    consisting of symbols {0, 'x', 'y'}, excluding the all-zero case.
+    Generate geometric configs with:
+    - at least one x
+    - at least one y
+    - first x before first y
+
+    This excludes pure combinatorial configs and removes x/y-swapped duplicates.
     """
     for config in product([0, 'x', 'y'], repeat=m):
         if all(c == 0 for c in config):
             continue
+        if 'x' not in config or 'y' not in config:
+            continue
+        if config.index('x') > config.index('y'):
+            continue
         yield list(config)
 
-def geometric_line(word, alphabet, n):
-    line = []
-    for a in alphabet:
-        new_word = [
-            a if val == 'x' else
-            (n + 1 - a if val == 'y' else val)
-            for val in word
-        ]
-        line.append(new_word)
-    return line
+parser = argparse.ArgumentParser(description="Generate Hales-Jewett CNF for Kissat")
+parser.add_argument("--k", type=int, default=4, help="Alphabet size")
+parser.add_argument("--r", type=int, default=2, help="Number of colors")
+parser.add_argument("--m", type=int, default=2, help="Dimension of cube")
 
-def print_peak_memory():
-    peak = resource.getrusage(resource.RUSAGE_SELF).ru_maxrss
-    # Convert to GB
-    if platform.system() == "Darwin":  # macOS reports bytes
-        peak_GB = peak / (1024**3)
-    else:  # Linux usually reports KB
-        peak_GB = peak / (1024**2) / 1024
-    print(f"Peak memory usage: {peak_GB:.3f} GB")
-
-
-# x = symbols('x')
-parser = argparse.ArgumentParser(description="Generate Hales-Jewett CNF file")
-parser.add_argument("--n", type=int, default=3, help="Length of the alphabet")
-parser.add_argument("--c", type=int, default=3, help="Number of colors")
-parser.add_argument("--m", type=int, default=10, help="Dimension of the cube (length of coordinate tuple)")
 args = parser.parse_args()
-n = args.n
-c = args.c
+k = args.k
+r = args.r
 m = args.m
-alphabet = list(range(1, n+1))
-# Count variables for DIMACS header
-# Using your bool_map logic, max literal is:
-max_var = 3**m * c  # rough upper bound for now
-# Open CNF file
-cnf_filename = "gHJ33_cnfs/gHJ_{}_{}_{}.cnf".format(n, c, m)
-clause_count = 0
-with open(cnf_filename, "w") as f:
-    f.write(f"p cnf {max_var} 0\n")
+
+alphabet = list(range(1, k + 1))
+x = symbols('x')
+
+solver = Solver(name='glucose4')
+filename = f"gHJ42_cnfs/gHJ_{k}_{r}_{m}.cnf"
+
+# First pass: count clauses
+num_clauses = 0
+
+# Combinatorial lines
+for config in generate_combinatorial_configs(m):
+    for vw in generate_variable_words(config, alphabet):
+        num_clauses += 2
+
+# Genuine geometric lines only
+for config in generate_geometric_configs(m):
+    for vw in generate_variable_words(config, alphabet):
+        num_clauses += 2
+
+# Number of variables
+num_vars = k ** m
+
+# Second pass: write DIMACS
+with open(filename, "w") as f:
+    f.write(f"p cnf {num_vars} {num_clauses}\n")
+
+    # Combinatorial lines
+    for config in generate_combinatorial_configs(m):
+        for vw in generate_variable_words(config, alphabet):
+            line = combinatorial_line(vw, alphabet)
+            lits = line_map(line, k)
+
+            f.write(" ".join(map(str, lits)) + " 0\n")
+            f.write(" ".join(map(str, (-lit for lit in lits))) + " 0\n")
+
+    # Genuine geometric lines only
     for config in generate_geometric_configs(m):
         for vw in generate_variable_words(config, alphabet):
-            line = geometric_line(vw, alphabet, n)
-            c1, c2, c3 = line_map(line)
-            for clause in [c1, c2, c3]:
-                f.write(" ".join(f"{-lit}" for lit in clause) + " 0\n")
-                clause_count += 1
-            f.write(f"x {c1[0]} {c2[0]} {c3[0]}" + " 0\n")
-            f.write(f"x {c1[1]} {c2[1]} {c3[1]}" + " 0\n")
-            f.write(f"x {c1[2]} {c2[2]} {c3[2]}" + " 0\n")
-            clause_count += 3
-            del c1, c2, c3
+            line = geometric_line(vw, alphabet, k)
+            lits = line_map(line, k)
 
-with open(cnf_filename, "r+") as f:
-    lines = f.readlines()
-    lines[0] = f"p cnf {max_var} {clause_count}\n"
-    f.seek(0)
-    f.writelines(lines)
-print(f"Finished writing CNF to {cnf_filename}, clauses = {clause_count}")
-print_memory_usage()
-print_peak_memory()
+            f.write(" ".join(map(str, lits)) + " 0\n")
+            f.write(" ".join(map(str, (-lit for lit in lits))) + " 0\n")
+
+print(f"Finished writing CNF to {filename}")
