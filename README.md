@@ -56,20 +56,26 @@ Encodings for **symmetric variants** $HJ^s(k; 2)$.
 
 ---
 
-## Usage 
+## Usage
 
-Do later
+Each script can be run from the command line with parameters specifying:
+- `k`: size of the alphabet
+- `r`: number of colors (changing this flag does not actually do anything)
+- `m`: dimension of the cube
 
----
+Example:
+```bash
+python script_name.py --k 4 --r 2 --m 3
+```
 
 ## Reference
 
-[Insert paper citation here]
+[Insert paper citation here when done]
 
 ---
 
 ## Author
 
-Nayda Farnsworth  
-Department of Mathematics
+Nayda Farnsworth  <br>
+Department of Mathematics <br>
 Colgate University
