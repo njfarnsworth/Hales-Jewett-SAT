@@ -1,23 +1,78 @@
-This repository contains the code to generate SAT CNF files for the Hales--Jewett numbers and variants defined in [Insert paper]. Below is an outline of the repository structure.
+# Hales–Jewett SAT
 
-Hales--Jewett-SAT/
-  cg_hj / (contains files to run SAT instances on HJ^*(k;2))
-    cg_hjk2_cnf.py - file to construct HJ^*(k;2) SAT instance 
-    cg_hjk3_cnf.py - file to construct HJ^*(k;3) SAT instance
-  classical_hj/ (contains files to run SAT instances on HJ(k;r))
-    hj33_cnf.py - file to construct HJ(3;3) SAT instance  
-    hj42_cnf.py - file to construct HJ(4;2) SAT instance
-  geometric_hj/ (contains files to run SAT instances on G(k;2)
-    ghj_cnf.py - file to construct G(k;2) SAT instance
-  off_diag_hj (contains files to run off-diagonal SAT instances for multiple Hales--Jewett settings)
-    cg_off_cnf.py - file to construct HJ^*(k,2;2) SAT instance
-    g_off_cnf.py - file to construct G(k,2;2) SAT instance
-    hj322_off_cnf.py - file to construct HJ(3,2;3) SAT instance
-    hj332_off_cnf.py - file to construct HJ(3,3;3) SAT instance
-    hj43_off_cnf.py - file to construct HJ(4,3;2) SAT instance
-    hj82_off_cnf.py - file to construct HJ(8,2;2) SAT instance
-  symmetric_hj (contains file to construct SAT instance for HJ^s(k;2)
-    sym_cnf.py - file to construct HJ^s(k;2) SAT instance
+This repository contains code for generating SAT (CNF) encodings of Hales–Jewett problems and several related variants. These encodings can be used to study Ramsey-type problems via modern SAT solvers.
 
-  Not all parameters are attended to by the above files, however, straightforward modification of the above files leads to a working CNF for any k and r. 
-  
+The constructions implemented here are based on [Insert paper].
+
+---
+
+## Repository Structure
+
+
+### `cg_hj/`
+Contains encodings for **combinatorial (starred) Hales–Jewett variants** \(HJ^*(k; r)\).
+
+- `cg_hjk2_cnf.py` — Generates CNF for \(HJ^*(k; 2)\)
+- `cg_hjk3_cnf.py` — Generates CNF for \(HJ^*(k; 3)\)
+
+---
+
+### `classical_hj/`
+Encodings for **classical Hales–Jewett numbers** \(HJ(k; r)\).
+
+- `hj33_cnf.py` — CNF for \(HJ(3; 3)\)
+- `hj42_cnf.py` — CNF for \(HJ(4; 2)\)
+
+---
+
+### `geometric_hj/`
+Encodings for **geometric variants** \(G(k; 2)\).
+
+- `ghj_cnf.py` — CNF for \(G(k; 2)\)
+
+---
+
+### `off_diag_hj/`
+Encodings for **off-diagonal Hales–Jewett-type problems**, where parameters vary across dimensions or colors.
+
+- `cg_off_cnf.py` — CNF for \(HJ^*(k,2; 2)\)
+- `g_off_cnf.py` — CNF for \(G(k,2; 2)\)
+- `hj322_off_cnf.py` — CNF for \(HJ(3,2; 3)\)
+- `hj332_off_cnf.py` — CNF for \(HJ(3,3; 3)\)
+- `hj43_off_cnf.py` — CNF for \(HJ(4,3; 2)\)
+- `hj82_off_cnf.py` — CNF for \(HJ(8,2; 2)\)
+
+---
+
+### `symmetric_hj/`
+Encodings for **symmetric variants** \(HJ^s(k; 2)\).
+
+- `sym_cnf.py` — CNF for \(HJ^s(k; 2)\)
+
+---
+
+##  Notes
+
+- The provided scripts generate CNF encodings for specific parameter settings.
+- While not all values of \(k\) and \(r\) are explicitly implemented, the code can be adapted to support additional instances with minor modifications.
+- These encodings are designed to be used with modern SAT solvers such as **CaDiCaL** or **Kissat**.
+
+---
+
+## Usage 
+
+Do later
+
+---
+
+## Reference
+
+[Insert paper citation here]
+
+---
+
+## Author
+
+Nayda Farnsworth  
+Department of Computer Science  
+Colgate University
