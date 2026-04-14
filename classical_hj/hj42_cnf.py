@@ -1,18 +1,15 @@
 import argparse
 from itertools import product
 from sympy import symbols
-import psutil, os
 from pysat.solvers import Solver
-def print_memory_usage():
-    process = psutil.Process(os.getpid())
-    mem = process.memory_info().rss / (1024**3)  # GB
-    print(f"Current memory usage: {mem:.3f} GB", flush=True)
+
 def combinatorial_line(word, alphabet):
     lines = []
     for a in alphabet:
         new_word = list(a if val == x else val for val in word)
         lines.append(new_word)
     return lines
+
 def bool_map(coord, n):
     val = 0
     m = len(coord)
@@ -42,35 +39,35 @@ def generate_configs(m):
 # -----------------------------
 
 parser = argparse.ArgumentParser(description="Generate Hales-Jewett CNF for Kissat")
-parser.add_argument("--n", type=int, default=4, help="Alphabet size")
-parser.add_argument("--c", type=int, default=2, help="Number of colors")
+parser.add_argument("--k", type=int, default=4, help="Alphabet size")
+parser.add_argument("--r", type=int, default=2, help="Number of colors")
 parser.add_argument("--m", type=int, default=2, help="Dimension of cube")
 args = parser.parse_args()
-n = args.n
-c = args.c
+k = args.k
+r = args.r
 m = args.m
-alphabet = list(range(1, n+1))
+alphabet = list(range(1, k + 1))
 
 x = symbols('x')
 solver = Solver(name='glucose4')
 
 # CNF file
-cnf_filename = f"HJ42_cnfs/HJ_{n}_{c}_{m}.cnf"
+cnf_filename = f"HJ42_cnfs/HJ_{k}_{r}_{m}.cnf"
 clause_count = 0
-max_var = n**m  # upper bound for variables
+max_var = k**m  # upper bound for variables
 
 with open(cnf_filename, "w") as f:
     f.write(f"p cnf {max_var} 0\n")  # placeholder header
     for config in generate_configs(m):
         for vw in generate_variable_words(config, alphabet):
             line = combinatorial_line(vw, alphabet)
-            lits = line_map(line, n)
+            lits = line_map(line, k)
             # all-blue check
             f.write(" ".join(str(lit) for lit in lits) + " 0\n")
-            clause_count += 1 
+            clause_count += 1
             # all-red check
             f.write(" ".join(str(-lit) for lit in lits) + " 0\n")
-            clause_count += 1 
+            clause_count += 1
 
 with open(cnf_filename, "r+") as f:
     lines = f.readlines()
@@ -78,6 +75,4 @@ with open(cnf_filename, "r+") as f:
     f.seek(0)
     f.writelines(lines)
 
-
 print(f"Finished writing CNF to {cnf_filename}, clauses = {clause_count}")
-print_memory_usage()
