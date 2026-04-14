@@ -1,8 +1,6 @@
 # Hales–Jewett SAT
 
-This repository contains code for generating SAT (CNF) encodings of Hales–Jewett problems and several related variants. These encodings can be used to study Ramsey-type problems via modern SAT solvers.
-
-The constructions implemented here are based on [Insert paper].
+This repository contains code for generating SAT (CNF) encodings of Hales–Jewett problems and several related variants.
 
 ---
 
@@ -10,7 +8,7 @@ The constructions implemented here are based on [Insert paper].
 
 
 ### `cg_hj/`
-Contains encodings for **combinatorial (starred) Hales–Jewett variants** \(HJ^*(k; r)\).
+Contains encodings for **combinatorial Hales–Jewett variants** $HJ^*(k; r)$.
 
 - `cg_hjk2_cnf.py` — Generates CNF for \(HJ^*(k; 2)\)
 - `cg_hjk3_cnf.py` — Generates CNF for \(HJ^*(k; 3)\)
