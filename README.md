@@ -6,13 +6,6 @@ This repository contains code for generating SAT (CNF) encodings of Hales–Jewe
 
 ## Repository Structure
 
-### `connect_four/`
-Contains encodings for **connect four numbers** $CF(k)$.
-
-- `cf.py` — Generates CNF for $CF^*(k)$
-- `cf_mod.py` — Generates CNF for $CF^*(k)$ in which lines wrap around the hypercube
-  
----
 
 ### `cg_hj/`
 Contains encodings for **combinatorial-geometric Hales–Jewett variants** $HJ^*(k; r)$.
@@ -28,6 +21,14 @@ Encodings for **Hales–Jewett numbers** \(HJ(k; r)\).
 - `hj33_cnf.py` — CNF for $HJ(3; 3)$
 - `hj42_cnf.py` — CNF for $HJ(4; 2)$
 
+---
+
+### `connect_four/`
+Contains encodings for **connect four numbers** $CF(k)$.
+
+- `cf.py` — Generates CNF for $CF^*(k)$
+- `cf_mod.py` — Generates CNF for $CF^*(k)$ in which lines wrap around the hypercube
+  
 ---
 
 ### `geometric_hj/`
