@@ -47,6 +47,7 @@ Encodings for **off-diagonal Hales–Jewett variants**.
 - `hj332_off_cnf.py` — CNF for $HJ(3,3; 3)$
 - `hj43_off_cnf.py` — CNF for $HJ(4,3; 2)$
 - `hjk2_off_cnf.py` — CNF for $HJ(k,2; 2)$
+- `simplex_hjk_off_cnf.py` — Coordinate-symmetric (type-simplex) CNF for $HJ_{\mathrm{sym}}(k,\ell; 2)$
 
 ---
 
