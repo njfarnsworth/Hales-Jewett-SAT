@@ -1,3 +1,20 @@
+"""Coordinate-symmetric (type-simplex) CNF generator for off-diagonal Hales-Jewett numbers.
+
+Encodes 2-colourings c : [k]^m -> {red, blue} invariant under S_m coordinate permutations,
+parameterized by letter-count compositions (c_1, ..., c_k) in Z_{>= 0}^k summing to m
+(C(m + k - 1, k - 1) Boolean variables; True = red, False = blue).
+
+Line constraints follow Conlon-Farnsworth-Robertson (arXiv:2607.18111, Definitions 10-11,
+matching hjk2_off_cnf.py and hj43_off_cnf.py): every combinatorial line with d in {1, ..., m}
+active wildcards and passive composition b (sum b_a = m - d) visits
+(b + d*e_1, ..., b + d*e_k); clauses forbid a monochromatic red k-line (all True) and every
+monochromatic blue contiguous l-subline {j, ..., j + l - 1} (window all False,
+1 <= j <= k - l + 1).
+
+Note: HJ_sym(k, l; 2) here denotes S_m coordinate-permutation symmetry on [k]^m, which is
+distinct from the alphabet-reflection geometric variant HJ^s(k; 2) in symmetric_hj/sym_cnf.py.
+"""
+
 from itertools import combinations
 from math import comb
 import argparse
